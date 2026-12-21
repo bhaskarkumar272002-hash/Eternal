@@ -1815,4 +1815,66 @@ window.MP=(()=>{
   return{open:openSheet,close:closeSheet,place:ui,on:active};
 })();
 </script>
+<style>
+#mcBtn{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;padding:10px 14px;border:1px solid #6fd3ff;border-radius:22px;background:#04060e;color:#fff;font:600 14px sans-serif}
+#mc{position:fixed;inset:0;z-index:9001;background:#04060e;color:#e8f4ff;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;font:15px/1.5 sans-serif}
+#mc[hidden]{display:none}#mc input,#mc button,#mc select{font:inherit;color:#fff;background:#0d1830;border:1px solid #35557a;border-radius:8px;padding:10px;margin:4px 4px 4px 0}
+#mc #mcText{width:100%;box-sizing:border-box}#mc input[type=number]{width:80px}
+</style>
+<button id="mcBtn">Meals</button><div id="mc" hidden></div>
+<script>
+(()=>{
+const SL=[['first','First meal',0],['lunch','Afternoon meal',8],['eve','Evening meal',11],['night','Night meal',14]];
+/* name, protein g, serving, words, type (0 veg, 1 meat, 2 egg) */
+const F=[['Paneer',18,'100 g',/paneer/,0],['Tofu',12,'100 g',/tofu/,0],['Soya chunks',26,'50 g dry',/soya|soy chunk/,0],['Curd',7,'200 g',/curd|dahi|yogurt/,0],['Milk',8,'250 ml',/milk|doodh/,0],['Roasted chana',10,'50 g',/roasted chana|bhuna chana/,0],['Sattu drink',8,'40 g sattu',/sattu/,0],['Peanut butter',7,'2 tbsp',/peanut butter/,0],['Peanuts',8,'30 g',/peanuts?(?! butter)|moongfali/,0],['Whey',24,'1 scoop',/whey|protein (powder|shake)/,0],['Eggs',12,'2 eggs',/eggs?|anda|omelet/,2],['Chicken',31,'100 g cooked',/chicken/,1],['Fish',26,'100 g cooked',/fish/,1],
+['Dal',9,'1 katori',/\bdal\b|daal|lentil/,-1],['Rice',4,'1 cup cooked',/rice|chawal/,-1],['Roti',3.5,'1 roti',/roti|chapati|phulka/,-1],['Rajma or chole',12,'1 bowl',/rajma|chole|chickpea|\bchana\b(?<!roasted chana)/,-1],['Sprouts',7,'1 bowl',/sprout/,-1],['Oats',6.5,'50 g',/oats/,-1],['Bread',8,'2 slices',/bread|toast/,-1]];
+const box=document.getElementById('mc');let sel=null;
+const cfg=()=>S.mc||(S.mc={wake:'07:00',goal:0,days:{}});
+const wm=()=>{const[h,m]=cfg().wake.split(':').map(Number);return h*60+m};
+/* a "day" starts 2 h before wake-up, so 3 AM still counts as last night */
+const key=(back=0)=>dkey(new Date(Date.now()-(wm()-120)*6e4-back*864e5));
+const day=()=>cfg().days[key()]||(cfg().days[key()]={e:[],s:{}});
+const awake=()=>{const n=new Date();return((n.getHours()*60+n.getMinutes()-wm()+120+1440)%1440-120)/60};
+const now=()=>[...SL].reverse().find(s=>awake()>=s[2])||SL[0];
+const clock=h=>{const t=(wm()+h*60)%1440,x=Math.floor(t/60);return(x%12||12)+':'+String(t%60).padStart(2,'0')+(x<12?' AM':' PM')};
+const goal=()=>cfg().goal||dietTargets().prot;
+const eaten=()=>Math.round(day().e.reduce((a,x)=>a+x.g,0));
+function read(text){let t=' '+text.toLowerCase()+' ',g=0,got=[];
+ F.forEach(f=>{const m=t.match(f[3]);if(!m)return;const q=t.slice(0,m.index).match(/(\d+(\.\d+)?)\s*(x|cups?|bowls?|katori|scoops?)?\s*$/);const n=q?Math.min(+q[1],6):1;g+=f[1]*n;got.push(n+' × '+f[0]+' ('+f[2]+')')});
+ return{g:Math.round(g),got}}
+function suggest(slot){const d=day(),diet=S.profile.diet;
+ if(!d.s[slot]){const used=[];[cfg().days[key(1)],d].forEach(x=>x&&Object.values(x.s).forEach(a=>used.push(...a)));
+  const ok=F.filter(f=>f[4]===0||(f[4]>0&&diet!=='veg'));
+  const score=f=>used.lastIndexOf(f[0]);
+  d.s[slot]=ok.sort((a,b)=>score(a)-score(b)||b[1]-a[1]).slice(0,3).map(f=>f[0]);save()}
+ return d.s[slot].map(n=>F.find(f=>f[0]===n))}
+function draw(msg=''){const d=day(),left=Math.max(0,goal()-eaten()),i=SL.findIndex(s=>s[0]===sel);
+ const meals=SL.slice(Math.max(i,0)+1).filter(s=>!d.e.some(x=>x.slot===s[0])).length;
+ const name=sel==='snack'?'Snack':SL[i][1];
+ box.innerHTML=`<button data-a="close">Close</button>
+ <h2>${eaten()} of ${goal()} g protein</h2><p>${left?left+' g to go.'+(meals?' About '+Math.ceil(left/(meals+1))+' g per remaining meal.':''):'Goal reached for today.'}</p>
+ <div>${SL.map(s=>`<button data-s="${s[0]}">${d.e.some(x=>x.slot===s[0])?'✓ ':''}${s[1]}<br><small>from ${clock(s[2])}</small></button>`).join('')}<button data-s="snack">I’m hungry</button></div>
+ <h3>${sel==='snack'?'Pick a snack':'What did you eat for your '+name.toLowerCase()+'?'}</h3>
+ ${sel==='snack'?'':'<input id="mcText" placeholder="e.g. 2 katori dal, 1 cup rice"><button data-a="add">Save meal</button>'}
+ <p>${msg}</p>
+ ${left?`<h3>You could add</h3>${suggest(sel).map(f=>`<div>${f[0]}, ${f[2]}: about ${f[1]} g <button data-f="${f[0]}">I ate this</button></div>`).join('')}<p><small>Only suggestions. Skip anything you’re allergic to or can’t get.</small></p>`:''}
+ <h3>Today</h3>${d.e.map((x,n)=>`<div>${x.text.replace(/</g,'&lt;')}: ${x.g} g <button data-d="${n}">Remove</button></div>`).join('')||'<p>Nothing logged yet.</p>'}
+ <h3>Your timing</h3><label>I wake up at <input type="time" id="mcWake" value="${cfg().wake}"></label><br><label>Protein goal (g) <input type="number" id="mcGoal" value="${goal()}"></label>
+ <p><small>Protein values are estimates; brands and portions vary.</small></p>`}
+function open(){if(!S||!S.profile)return toastW('Finish your profile first.');sel=now()[0];box.hidden=false;draw()}
+document.getElementById('mcBtn').onclick=open;
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,d=day();let msg='';
+ if(x.a==='close'){box.hidden=true;return}
+ if(x.s)sel=x.s;
+ if(x.d){d.e.splice(+x.d,1)}
+ if(x.f){const f=F.find(f=>f[0]===x.f);d.e.push({slot:'snack',text:f[0],g:f[1]});msg='Added '+f[0]+'.'}
+ if(x.a==='add'){const text=document.getElementById('mcText').value.trim(),r=read(text);
+  if(!r.got.length)msg='I don’t know that food yet. Try simple names like dal, rice, roti or paneer.';
+  else{d.e=d.e.filter(y=>y.slot!==sel);d.e.push({slot:sel,text,g:r.g});msg='Counted: '+r.got.join(', ')+'.'}}
+ save();draw(msg)};
+box.onchange=e=>{if(e.target.id==='mcWake'&&e.target.value)cfg().wake=e.target.value;else if(e.target.id==='mcGoal')cfg().goal=Math.max(0,Math.min(300,+e.target.value||0));else return;save();draw()};
+function ask(){if(document.hidden||!box.hidden||!S||!S.profile)return;const s=now()[0],d=day();if(d.asked===s||d.e.some(x=>x.slot===s))return;d.asked=s;save();open()}
+document.addEventListener('visibilitychange',ask);setInterval(ask,60000);setTimeout(ask,4000);
+})();
+</script>
 </body></html>
