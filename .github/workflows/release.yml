@@ -1,0 +1,15 @@
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: zip -r Eternal.zip index.html sw.js manifest.webmanifest icon-192.png icon-512.png
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v${{ github.run_number }} Eternal.zip --title "Eternal v${{ github.run_number }}" --generate-notes
