@@ -31,7 +31,10 @@ jobs:
           npx capacitor-assets generate --android --iconBackgroundColor '#04060e' --iconBackgroundColorDark '#04060e' || echo "icon step skipped"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          mkdir -p ~/.gradle/init.d
+          M="maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          echo "allprojects { buildscript { repositories { google(); $M } }; repositories { google(); $M } }" > ~/.gradle/init.d/mirror.gradle
+          ./gradlew assembleDebug || { sleep 90; ./gradlew assembleDebug; } || { sleep 180; ./gradlew assembleDebug; }
           cp app/build/outputs/apk/debug/app-debug.apk ../Eternal.apk
       - uses: actions/upload-artifact@v4
         with:
