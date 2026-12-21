@@ -468,7 +468,7 @@ const KEY='soulforge.v2';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function dkey(d=new Date()){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function dkey(d=new Date()){d=new Date(d.getTime()-6*36e5);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 const SET=()=>(S&&S.settings)||{theme:'auto',music:true,vol:.6,sfx:true,mode:'real',auto:true,notify:false};
 
 /* ============ AUDIO ENGINE (all synthesised, no files) ============ */
@@ -1816,7 +1816,7 @@ window.MP=(()=>{
 })();
 </script>
 <style>
-#mcBtn{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;padding:10px 14px;border:1px solid #6fd3ff;border-radius:22px;background:#04060e;color:#fff;font:600 14px sans-serif}
+#mcBtn{position:fixed;right:12px;bottom:calc(170px + env(safe-area-inset-bottom,0px));z-index:9000;padding:10px 14px;border:1px solid #6fd3ff;border-radius:22px;background:#04060e;color:#fff;font:600 14px sans-serif}
 #mc{position:fixed;inset:0;z-index:9001;background:#04060e;color:#e8f4ff;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;font:15px/1.5 sans-serif}
 #mc[hidden]{display:none}#mc input,#mc button,#mc select{font:inherit;color:#fff;background:#0d1830;border:1px solid #35557a;border-radius:8px;padding:10px;margin:4px 4px 4px 0}
 #mc #mcText{width:100%;box-sizing:border-box}#mc input[type=number]{width:80px}
@@ -1831,8 +1831,8 @@ const F=[['Moong dal chilla',12,'2 pieces',/moong( dal)? chill?a/,0],['Besan chi
 const box=document.getElementById('mc');let sel=null;
 const cfg=()=>S.mc||(S.mc={wake:'07:00',goal:0,days:{}});
 const wm=()=>{const[h,m]=cfg().wake.split(':').map(Number);return h*60+m};
-/* a "day" starts 2 h before wake-up, so 3 AM still counts as last night */
-const key=(back=0)=>dkey(new Date(Date.now()-(wm()-120)*6e4-back*864e5));
+/* the day changes at 6 AM (see dkey) */
+const key=(back=0)=>dkey(new Date(Date.now()-back*864e5));
 const day=()=>cfg().days[key()]||(cfg().days[key()]={e:[],s:{}});
 const awake=()=>{const n=new Date();return((n.getHours()*60+n.getMinutes()-wm()+120+1440)%1440-120)/60};
 const now=()=>[...SL].reverse().find(s=>awake()>=s[2])||SL[0];
@@ -1881,5 +1881,38 @@ document.addEventListener('visibilitychange',ask);setInterval(ask,60000);setTime
 </script>
 <script>
 ['animationstart','animationiteration'].forEach(t=>document.addEventListener(t,e=>{const el=e.target;if(e.animationName==='shake')setTimeout(()=>{if(!document.hidden&&(!el.checkVisibility||el.checkVisibility({opacityProperty:true,visibilityProperty:true})))vib(120)},3220)}));
+</script>
+<script>
+(()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform())return;
+const H=C.Plugins.Haptics,L=C.Plugins.LocalNotifications;
+if(H){let run=0;window.vib=async p=>{const me=++run,a=[].concat(p);
+ for(let i=0;i<a.length&&me===run;i++){if(i%2===0&&a[i])H.vibrate({duration:Math.max(a[i],40)}).catch(()=>{});await new Promise(r=>setTimeout(r,a[i]))}}}
+if(!L)return;
+let n=1000;
+const send=(title,body)=>L.schedule({notifications:[{id:++n,title,body:body||'',schedule:{at:new Date(Date.now()+1000)}}]}).catch(()=>{});
+window.Notification=class{constructor(t,o){send(t,o&&o.body)}static permission='default';
+ static async requestPermission(){const r=await L.requestPermissions();return this.permission=r.display==='granted'?'granted':'denied'}};
+L.checkPermissions().then(r=>{if(r.display==='granted')Notification.permission='granted'});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/test notification/i.test(b.textContent)&&Notification.permission==='granted')send('System','Phone notifications are working.')},true);
+let last='';
+async function meals(){if(!S||!S.settings)return;const on=S.settings.notify&&Notification.permission==='granted',wake=(S.mc&&S.mc.wake)||'07:00',sig=on+wake;if(sig===last)return;last=sig;
+ try{await L.cancel({notifications:[101,102,103,104].map(id=>({id}))});if(!on)return;
+ const[h,m]=wake.split(':').map(Number);
+ await L.schedule({notifications:[['first',0],['afternoon',8],['evening',11],['night',14]].map(([name,add],i)=>({id:101+i,title:'Meal check-in',body:'What did you eat for your '+name+' meal?',schedule:{on:{hour:(h+add)%24,minute:m},allowWhileIdle:true}}))})}catch(e){last=''}}
+setInterval(meals,5000);
+})();
+</script>
+<style>
+.logoFx{position:relative;display:block;width:150px;margin:0 auto 24px}
+#s-boot .logoFx{width:120px}
+.logoFx .mark,#s-boot .logoFx .mark{width:100%;margin:0}
+.logoFx svg{position:absolute;left:-12%;top:-18%;width:124%;height:124%;pointer-events:none;overflow:visible;animation:runeSpin 24s linear infinite;filter:drop-shadow(0 0 5px var(--c))}
+.logoFx i{position:absolute;top:52.6%;width:6%;height:3%;border-radius:50%;background:#fff;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 6px 3px #5fe6ff,0 0 16px 8px rgba(0,170,255,.75);animation:eyeGlow 1.8s ease-in-out infinite}
+@keyframes runeSpin{to{transform:rotate(360deg)}}
+@keyframes eyeGlow{50%{opacity:.45}}
+</style>
+<script>
+['markT','markB'].forEach(id=>{const img=document.getElementById(id);if(!img)return;const w=document.createElement('span');w.className='logoFx';img.before(w);w.append(img);
+w.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="var(--c)"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="78" stroke-dasharray="3 6"/></g><path id="rp${id}" fill="none" d="M100 13a87 87 0 1 1-.1 0"/><text fill="#dff6ff" font-size="12"><textPath href="#rp${id}" textLength="540">ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ</textPath></text></svg><i style="left:43.5%"></i><i style="left:56%"></i>`)});
 </script>
 </body></html>
