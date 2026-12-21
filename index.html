@@ -274,6 +274,27 @@ body[data-theme=green]{--rgb:40,220,160;--c:#6dffcf;--c2:#0fa878;--ink:#e9fff7;-
 #psub{margin-bottom:12px}#psub button{padding:9px 2px;font-size:10.5px;letter-spacing:.06em}
 #pbody .card-sel{width:100%}
 input[type=range]{width:100%;accent-color:var(--c)}
+#mp{position:fixed;left:8px;right:8px;max-width:500px;margin:0 auto;bottom:calc(var(--safe-b) + 66px);z-index:44;display:none;align-items:center;gap:6px;padding:6px 6px 6px 8px;border:1px solid var(--c);background:rgba(2,6,14,.95);box-shadow:0 0 14px rgba(var(--rgb),.35);backdrop-filter:blur(4px)}
+#mp.show{display:flex}#mp.sess{bottom:calc(var(--safe-b) + 8px)}
+#mp .mi{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);flex:none}
+#mp .mt{flex:1;min-width:0;text-align:left}
+#mp .mt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mp .mt small{font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+button.ic{width:36px;height:36px;display:grid;place-items:center;color:#fff;flex:none}
+svg.ms{width:20px;height:20px;fill:currentColor}
+body.mpm #mainScroll{padding-bottom:78px}body.mps #sessScroll{padding-bottom:78px}
+#mpScrim{position:fixed;inset:0;z-index:45;background:rgba(0,2,8,.55);display:none}#mpScrim.on{display:block}
+#mpSheet{position:fixed;left:0;right:0;bottom:0;max-width:540px;margin:0 auto;z-index:46;max-height:86vh;overflow-y:auto;transform:translateY(106%);transition:transform .35s cubic-bezier(.2,.9,.2,1);background:rgba(2,6,14,.98);border-top:1.5px solid var(--c);box-shadow:0 -8px 30px rgba(var(--rgb),.35);padding:14px 14px calc(var(--safe-b) + 16px)}
+#mpSheet.on{transform:none}
+.mph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mph h3{margin:0;font-size:14px;letter-spacing:.24em;text-shadow:0 0 8px var(--c)}
+.mtr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.mtr .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtr.on .n{color:#fff;text-shadow:0 0 8px var(--c)}.mtr .x{color:var(--dim);padding:6px 10px}
+#mpFrame iframe{width:100%;height:352px;border:0;border-radius:12px;margin-top:12px;background:#000}
+#mpIn{width:100%;box-sizing:border-box;padding:12px 10px;background:rgba(0,0,0,.5);border:1px solid var(--c);color:var(--ink);font:inherit;font-size:14px;outline:none}
+.mpn{font-size:12px;line-height:1.6;color:var(--dim);margin-top:10px}
+#mpSheet .hid{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#04060e"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body data-theme="blue">
 <div id="app">
@@ -408,6 +429,30 @@ input[type=range]{width:100%;accent-color:var(--c)}
   <div id="rest"><div class="lbl">REST</div><div class="count" id="restN">30</div><div id="restNext" class="dim"></div><button class="btn sm" id="restSkip" style="max-width:240px">Skip rest</button></div>
 </section>
 
+<div id="mpScrim"></div>
+<div id="mp"><div class="mi" id="mpIc"><svg class="ms" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg></div>
+ <div class="mt" id="mpMt"><b id="mpT">Workout music</b><small id="mpS">Tap to add songs</small></div>
+ <button class="ic" id="mpPv" aria-label="Previous"><svg class="ms" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+ <button class="ic" id="mpPP" aria-label="Play or pause"></button>
+ <button class="ic" id="mpNx" aria-label="Next"><svg class="ms" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+<div id="mpSheet">
+ <div class="mph"><h3>WORKOUT MUSIC</h3><button class="ic" id="mpX" aria-label="Close">✕</button></div>
+ <div class="seg" id="mpSeg"><button data-s="local" class="on">My songs</button><button data-s="spotify">Spotify</button></div>
+ <div id="mpLoc">
+  <div style="display:flex;gap:8px;margin:12px 0 4px;align-items:center"><button class="btn sm" id="mpAdd" style="flex:1">Add songs</button><button class="chip" id="mpSh">Shuffle</button></div>
+  <div id="mpList"></div>
+  <input type="file" id="mpFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac,.opus" multiple hidden>
+  <div class="mpn">Songs are saved inside the app on this phone. Nothing is uploaded. Play, pause and skip also work from your notification shade and lock screen.</div>
+ </div>
+ <div id="mpSp" class="hid">
+  <div class="mpn" style="margin:12px 0 8px">In Spotify, open a playlist, tap Share, then Copy link. Paste it here.</div>
+  <input id="mpIn" type="url" placeholder="https://open.spotify.com/playlist/..." autocomplete="off">
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" id="mpLoad" style="flex:1">Load playlist</button><button class="btn sm ghost" id="mpUnl" style="flex:1;display:none">Unlink</button></div>
+  <div id="mpFrame"></div>
+  <a id="mpOpenSp" class="btn sm ghost" style="display:none;margin-top:10px;text-align:center;text-decoration:none" target="_blank" rel="noopener">Open in Spotify app</a>
+  <div class="mpn">Log in to Spotify inside the player above. Free accounts may only get 30-second previews, and full songs need Premium. While a playlist is linked, the built-in quest music stays off.</div>
+ </div>
+</div>
 <div id="ovl"></div>
 <div id="phone"><div class="ai">!</div><div style="flex:1"><b id="phT"></b><span id="phB"></span></div><small>now</small></div>
 </div>
@@ -770,7 +815,7 @@ async function show(id,fx){
   fx=fx||FX[fxi++%FX.length];const a=$('#'+cur),b=$('#'+id);if(a===b)return;
   Snd.sfx('whoosh');a.classList.add('out-'+fx);await sleep(fx==='zoom'?540:460);a.classList.remove('on','out-'+fx);
   applyTheme(id==='s-main'?TAB_THEME[tab]:SCREEN_THEME[id]||'blue');
-  b.classList.add('on','in-'+fx);cur=id;setTimeout(()=>b.classList.remove('in-'+fx),900);
+  b.classList.add('on','in-'+fx);cur=id;window.MP&&window.MP.place();setTimeout(()=>b.classList.remove('in-'+fx),900);
 }
 async function typeInto(el,text,sp=24){el.classList.add('caret');el.textContent='';for(let i=0;i<text.length;i++){el.textContent+=text[i];if(i%3===0)Snd.sfx('tap');await sleep(sp)}el.classList.remove('caret')}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
@@ -1066,6 +1111,7 @@ function renderSet(){
    <div class="lbl" style="margin-bottom:8px">Theme</div><div class="chips" id="thm">${[['auto','Auto (per screen)'],['char','Match my hero'],['blue','Sky Blue'],['red','Monarch Red'],['purple','Shadow Purple'],['black','Void Black'],['gold','Sun Gold'],['green','Jade Green']].map(([v,l])=>`<button class="chip${s.theme===v?' sel':''}" data-v="${v}">${l}</button>`).join('')}</div>
    <div class="lbl" style="margin:16px 0 8px">Exercise demo style</div><div class="chips" id="mdc"><button class="chip${s.mode==='3d'?' sel':''}" data-v="3d">3D Mannequin</button><button class="chip${s.mode==='real'?' sel':''}" data-v="real">Real photos (RGB)</button></div>
    <div class="lbl" style="margin:16px 0 8px">Quest music</div><div class="chips" id="mth"><button class="chip${s.mtheme!=='old'?' sel':''}" data-v="gtr">Electric guitar</button><button class="chip${s.mtheme==='old'?' sel':''}" data-v="old">Ancient drums</button></div>
+   <div class="trow"><span>My music + Spotify<br><small class="dim">Your own songs or a Spotify playlist during quests.</small></span><button class="chip" id="mpOpen">Open</button></div>
    <div class="trow"><span>Music</span><div class="sw${s.music?' on':''}" id="swM"></div></div>
    <div class="trow"><span>Volume</span><input type="range" min="0" max="1" step=".05" value="${s.vol}" id="vol"></div>
    <div class="trow"><span>Sound effects</span><div class="sw${s.sfx?' on':''}" id="swS"></div></div>
@@ -1077,7 +1123,7 @@ function renderSet(){
   $$('#mth .chip').forEach(b=>b.onclick=()=>{S.settings.mtheme=b.dataset.v;save();Snd.sfx('select');renderSet()});
   $$('#mdc .chip').forEach(b=>b.onclick=()=>{S.settings.mode=b.dataset.v;save();Snd.sfx('select');renderSet()});
   const tg=(id,k,fn)=>$(id).onclick=()=>{S.settings[k]=!S.settings[k];save();$(id).classList.toggle('on',S.settings[k]);Snd.sfx('tap');fn&&fn()};
-  tg('#swM','music',()=>{Snd.applyVol()});tg('#swS','sfx');tg('#swA','auto');
+  tg('#swM','music',()=>{Snd.applyVol()});$('#mpOpen').onclick=()=>MP.open();tg('#swS','sfx');tg('#swA','auto');
   $('#vol').oninput=e=>{S.settings.vol=+e.target.value;save();Snd.applyVol()};
   $('#swN').onclick=async()=>{
     if(!S.settings.notify){try{const r=await Notification.requestPermission();S.settings.notify=r==='granted';if(r!=='granted')toastW('Permission not granted. In-app banners still work.')}catch(e){toastW('This browser does not support phone notifications. In-app banners still work.')}}else S.settings.notify=false;
@@ -1573,5 +1619,114 @@ function initExt(){
   try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 
+
+/* ---------- MUSIC: local songs + Spotify playlist ---------- */
+window.MP=(()=>{
+  const au=new Audio();au.preload='auto';
+  let tracks=[],idx=-1,url=null,pane='local';const mem={};
+  const cfg=()=>(S&&S.settings)?(S.settings.mp||(S.settings.mp={})):mem;
+  const sv=()=>{if(S)save()};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const PLAY='<path d="M7 4v16l13-8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+  const ico=p=>`<svg class="ms" viewBox="0 0 24 24">${p}</svg>`;
+  const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('sf-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+  const tx=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('t',mode),q=fn(t.objectStore('t'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+  const dbAll=()=>tx('readonly',s=>s.getAll()).then(r=>r||[]).catch(()=>[]);
+  const dbAdd=r=>tx('readwrite',s=>s.add(r));
+  const dbDel=id=>tx('readwrite',s=>s.delete(id));
+  const playing=()=>idx>=0&&!au.paused&&!au.ended;
+  const spOn=()=>{const c=cfg();return c.src==='spotify'&&!!c.sp};
+  const active=()=>playing()||spOn();
+
+  function ui(){
+    const bar=$('#mp');if(!bar)return;
+    const m=cur==='s-main',s=cur==='s-sess';
+    bar.classList.toggle('show',m||s);bar.classList.toggle('sess',s);
+    document.body.classList.toggle('mpm',m);document.body.classList.toggle('mps',s);
+    const t=idx>=0?tracks[idx]:null;
+    $('#mpT').textContent=t?t.name:(spOn()?'Spotify playlist':'Workout music');
+    $('#mpS').textContent=t?(au.paused?'Paused':'Now playing'):(spOn()?'Tap to open player':'Tap to add songs');
+    $('#mpPP').innerHTML=ico(playing()?PAUSE:PLAY);
+  }
+  function renderList(){
+    const el=$('#mpList');if(!el)return;
+    el.innerHTML=tracks.length?tracks.map((t,i)=>`<div class="mtr${i===idx?' on':''}" data-i="${i}"><span class="n">${i===idx&&playing()?'▶ ':''}${esc(t.name)}</span><button class="x" data-d="${t.id}" aria-label="Remove song">✕</button></div>`).join(''):'<div class="mpn">No songs yet. Tap Add songs and pick audio files from your phone.</div>';
+    $$('.mtr',el).forEach(r=>r.onclick=()=>playIdx(+r.dataset.i));
+    $$('.x',el).forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=+b.dataset.d,k=tracks.findIndex(t=>t.id===id);
+      if(k===idx){au.pause();idx=-1}else if(k>=0&&k<idx)idx--;
+      try{await dbDel(id)}catch(err){}tracks=tracks.filter(t=>t.id!==id);renderList();ui()});
+  }
+  function media(){
+    if(!('mediaSession' in navigator)||idx<0)return;
+    try{navigator.mediaSession.metadata=new MediaMetadata({title:tracks[idx].name,artist:'Eternal workout',album:'Soul Forge'});
+      navigator.mediaSession.playbackState=au.paused?'paused':'playing'}catch(e){}
+  }
+  async function playIdx(i){
+    if(!tracks.length)return;
+    idx=((i%tracks.length)+tracks.length)%tracks.length;
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(tracks[idx].blob);au.src=url;
+    const c=cfg();c.src='local';sv();spFrame();
+    try{Snd.stop()}catch(e){}
+    try{await au.play()}catch(e){toastW('Could not play that file. Try another song.')}
+    media();renderList();ui();
+  }
+  const rnd=()=>{let j;do{j=Math.floor(Math.random()*tracks.length)}while(j===idx);return j};
+  const next=()=>{if(!tracks.length)return;playIdx(cfg().shuffle&&tracks.length>1?rnd():idx+1)};
+  const prev=()=>{if(au.currentTime>3){au.currentTime=0;return}playIdx(idx-1)};
+  function toggle(){
+    if(idx<0){if(spOn()||!tracks.length)openSheet();else playIdx(0);return}
+    if(au.paused){try{Snd.stop()}catch(e){}au.play().catch(()=>{})}else au.pause();
+  }
+  function openSheet(){$('#mpSheet').classList.add('on');$('#mpScrim').classList.add('on')}
+  function closeSheet(){$('#mpSheet').classList.remove('on');$('#mpScrim').classList.remove('on')}
+  function setPane(p){pane=p;$$('#mpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===p));$('#mpLoc').classList.toggle('hid',p!=='local');$('#mpSp').classList.toggle('hid',p!=='spotify')}
+  const parse=u=>{const m=String(u).match(/(playlist|album|track|artist|show|episode)[\/:]([A-Za-z0-9]{22})/);return m?{type:m[1],id:m[2]}:null};
+  function spFrame(){
+    const c=cfg(),box=$('#mpFrame');if(!box)return;
+    const on=c.src==='spotify'&&c.sp;
+    if(c.sp&&!$('#mpIn').value)$('#mpIn').value=`https://open.spotify.com/${c.sp.type}/${c.sp.id}`;
+    $('#mpUnl').style.display=c.sp?'':'none';
+    const a=$('#mpOpenSp');
+    if(!on){box.innerHTML='';a.style.display='none';return}
+    box.innerHTML=`<iframe src="https://open.spotify.com/embed/${c.sp.type}/${c.sp.id}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    a.href=`https://open.spotify.com/${c.sp.type}/${c.sp.id}`;a.style.display='';
+  }
+  async function addFiles(files){
+    let n=0;
+    for(const f of files){try{await dbAdd({name:f.name.replace(/\.[^.]+$/,''),blob:f,size:f.size,type:f.type});n++}catch(e){toastW('Could not save '+f.name+'. Storage may be full.');break}}
+    tracks=await dbAll();renderList();ui();
+    if(n)Snd.sfx('select');
+  }
+  function init(){
+    $('#mpMt').onclick=$('#mpIc').onclick=openSheet;
+    $('#mpPP').onclick=toggle;$('#mpNx').onclick=next;$('#mpPv').onclick=prev;
+    $('#mpScrim').onclick=$('#mpX').onclick=closeSheet;
+    $$('#mpSeg button').forEach(b=>b.onclick=()=>setPane(b.dataset.s));
+    $('#mpAdd').onclick=()=>$('#mpFile').click();
+    $('#mpFile').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f)};
+    $('#mpSh').onclick=()=>{const c=cfg();c.shuffle=!c.shuffle;sv();$('#mpSh').classList.toggle('sel',!!c.shuffle)};
+    $('#mpLoad').onclick=()=>{
+      const p=parse($('#mpIn').value);
+      if(!p){toastW('That is not a Spotify link. In Spotify tap Share, then Copy link.');return}
+      au.pause();const c=cfg();c.sp=p;c.src='spotify';sv();
+      try{Snd.stop()}catch(e){}spFrame();renderList();ui();
+    };
+    $('#mpUnl').onclick=()=>{const c=cfg();delete c.sp;c.src='local';sv();$('#mpIn').value='';spFrame();ui()};
+    au.onplay=au.onpause=()=>{media();renderList();ui()};
+    au.onended=next;
+    au.onerror=()=>{if(idx>=0)toastW('That song could not be played.')};
+    if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+      h('play',()=>{if(au.paused)toggle()});h('pause',()=>au.pause());h('nexttrack',next);h('previoustrack',prev)}
+    const _p=Snd.play;Snd.play=function(){if(active())return;return _p.apply(Snd,arguments)};
+    $('#mpSh').classList.toggle('sel',!!cfg().shuffle);
+    if(spOn())setPane('spotify');
+    spFrame();
+    dbAll().then(t=>{tracks=t;renderList();ui()});
+    ui();
+  }
+  init();
+  return{open:openSheet,close:closeSheet,place:ui,on:active};
+})();
 </script>
 </body></html>

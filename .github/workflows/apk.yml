@@ -36,4 +36,4 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create android-v${{ github.run_number }} Eternal.apk --title "Eternal v${{ github.run_number }}" --generate-notes
+        run: gh release create android-v${{ github.run_number }} Eternal.apk --title "Eternal Android v${{ github.run_number }}" --generate-notes
