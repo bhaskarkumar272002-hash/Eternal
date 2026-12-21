@@ -1826,8 +1826,8 @@ window.MP=(()=>{
 (()=>{
 const SL=[['first','First meal',0],['lunch','Afternoon meal',8],['eve','Evening meal',11],['night','Night meal',14]];
 /* name, protein g, serving, words, type (0 veg, 1 meat, 2 egg) */
-const F=[['Paneer',18,'100 g',/paneer/,0],['Tofu',12,'100 g',/tofu/,0],['Soya chunks',26,'50 g dry',/soya|soy chunk/,0],['Curd',7,'200 g',/curd|dahi|yogurt/,0],['Milk',8,'250 ml',/milk|doodh/,0],['Roasted chana',10,'50 g',/roasted chana|bhuna chana/,0],['Sattu drink',8,'40 g sattu',/sattu/,0],['Peanut butter',7,'2 tbsp',/peanut butter/,0],['Peanuts',8,'30 g',/peanuts?(?! butter)|moongfali/,0],['Whey',24,'1 scoop',/whey|protein (powder|shake)/,0],['Eggs',12,'2 eggs',/eggs?|anda|omelet/,2],['Chicken',31,'100 g cooked',/chicken/,1],['Fish',26,'100 g cooked',/fish/,1],
-['Dal',9,'1 katori',/\bdal\b|daal|lentil/,-1],['Rice',4,'1 cup cooked',/rice|chawal/,-1],['Roti',3.5,'1 roti',/roti|chapati|phulka/,-1],['Rajma or chole',12,'1 bowl',/rajma|chole|chickpea|\bchana\b(?<!roasted chana)/,-1],['Sprouts',7,'1 bowl',/sprout/,-1],['Oats',6.5,'50 g',/oats/,-1],['Bread',8,'2 slices',/bread|toast/,-1]];
+const F=[['Moong dal chilla',12,'2 pieces',/moong( dal)? chill?a/,0],['Besan chilla',11,'2 pieces',/(besan )?chill?a/,0],['Soy milk',8,'250 ml',/soya? milk/,0],['Hung curd',12,'150 g',/hung curd|greek yogh?urt/,0],['Green peas',8,'1 cup',/peas|matar/,0],['Pumpkin seeds',9,'30 g',/pumpkin seeds?/,0],['Paneer',18,'100 g',/paneer/,0],['Tofu',12,'100 g',/tofu/,0],['Soya chunks',26,'50 g dry',/soya|soy chunk/,0],['Curd',7,'200 g',/curd|dahi|yogurt/,0],['Milk',8,'250 ml',/milk|doodh/,0],['Roasted chana',10,'50 g',/roasted chana|bhuna chana/,0],['Sattu drink',8,'40 g sattu',/sattu/,0],['Peanut butter',7,'2 tbsp',/peanut butter/,0],['Peanuts',8,'30 g',/peanuts?(?! butter)|moongfali/,0],['Whey',24,'1 scoop',/whey|protein (powder|shake)/,0],['Eggs',12,'2 eggs',/eggs?|anda|omelet/,2],['Chicken',31,'100 g cooked',/chicken/,1],['Fish',26,'100 g cooked',/fish/,1],
+['Dal',9,'1 katori',/\bdal\b|daal|lentil/,0],['Rice',4,'1 cup cooked',/rice|chawal/,-1],['Roti',3.5,'1 roti',/roti|chapati|phulka/,-1],['Rajma or chole',12,'1 bowl',/rajma|chole|chickpea|\bchana\b(?<!roasted chana)/,0],['Sprouts',7,'1 bowl',/sprout/,0],['Oats',6.5,'50 g',/oats/,-1],['Bread',8,'2 slices',/bread|toast/,-1]];
 const box=document.getElementById('mc');let sel=null;
 const cfg=()=>S.mc||(S.mc={wake:'07:00',goal:0,days:{}});
 const wm=()=>{const[h,m]=cfg().wake.split(':').map(Number);return h*60+m};
@@ -1840,14 +1840,15 @@ const clock=h=>{const t=(wm()+h*60)%1440,x=Math.floor(t/60);return(x%12||12)+':'
 const goal=()=>cfg().goal||dietTargets().prot;
 const eaten=()=>Math.round(day().e.reduce((a,x)=>a+x.g,0));
 function read(text){let t=' '+text.toLowerCase()+' ',g=0,got=[];
- F.forEach(f=>{const m=t.match(f[3]);if(!m)return;const q=t.slice(0,m.index).match(/(\d+(\.\d+)?)\s*(x|cups?|bowls?|katori|scoops?)?\s*$/);const n=q?Math.min(+q[1],6):1;g+=f[1]*n;got.push(n+' × '+f[0]+' ('+f[2]+')')});
+ F.forEach(f=>{const m=t.match(f[3]);if(!m)return;const q=t.slice(0,m.index).match(/(\d+(\.\d+)?)\s*(x|cups?|bowls?|katori|scoops?)?\s*$/);const n=q?Math.min(+q[1],6):1;g+=f[1]*n;got.push(n+' × '+f[0]+' ('+f[2]+')');t=t.slice(0,m.index)+' '.repeat(m[0].length)+t.slice(m.index+m[0].length)});
  return{g:Math.round(g),got}}
 function suggest(slot){const d=day(),diet=S.profile.diet;
- if(!d.s[slot]){const used=[];[cfg().days[key(1)],d].forEach(x=>x&&Object.values(x.s).forEach(a=>used.push(...a)));
-  const ok=F.filter(f=>f[4]===0||(f[4]>0&&diet!=='veg'));
-  const score=f=>used.lastIndexOf(f[0]);
-  d.s[slot]=ok.sort((a,b)=>score(a)-score(b)||b[1]-a[1]).slice(0,3).map(f=>f[0]);save()}
- return d.s[slot].map(n=>F.find(f=>f[0]===n))}
+ const k=slot+'2';
+ if(!d.s[k]){const used=[];[cfg().days[key(1)],d].forEach(x=>x&&Object.values(x.s).forEach(a=>used.push(...a)));
+  const sort=l=>l.sort((a,b)=>used.lastIndexOf(a[0])-used.lastIndexOf(b[0])||b[1]-a[1]);
+  const veg=sort(F.filter(f=>f[4]===0)).slice(0,6),other=diet==='veg'?[]:sort(F.filter(f=>f[4]>0)).slice(0,1);
+  d.s[k]=[...veg,...other].map(f=>f[0]);save()}
+ return d.s[k].map(n=>F.find(f=>f[0]===n))}
 function draw(msg=''){const d=day(),left=Math.max(0,goal()-eaten()),i=SL.findIndex(s=>s[0]===sel);
  const meals=SL.slice(Math.max(i,0)+1).filter(s=>!d.e.some(x=>x.slot===s[0])).length;
  const name=sel==='snack'?'Snack':SL[i][1];
@@ -1876,5 +1877,8 @@ box.onchange=e=>{if(e.target.id==='mcWake'&&e.target.value)cfg().wake=e.target.v
 function ask(){if(document.hidden||!box.hidden||!S||!S.profile)return;const s=now()[0],d=day();if(d.asked===s||d.e.some(x=>x.slot===s))return;d.asked=s;save();open()}
 document.addEventListener('visibilitychange',ask);setInterval(ask,60000);setTimeout(ask,4000);
 })();
+</script>
+<script>
+['animationstart','animationiteration'].forEach(t=>document.addEventListener(t,e=>{const el=e.target;if(e.animationName==='shake')setTimeout(()=>{if(!document.hidden&&(!el.checkVisibility||el.checkVisibility({opacityProperty:true,visibilityProperty:true})))vib(120)},3220)}));
 </script>
 </body></html>

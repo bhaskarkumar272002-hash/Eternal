@@ -26,6 +26,8 @@ jobs:
           npm i -D @capacitor/assets
           npx cap init Eternal com.eternal.soulforge --web-dir www
           npx cap add android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.VIBRATE" /></manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -q android.permission.VIBRATE android/app/src/main/AndroidManifest.xml
           npx capacitor-assets generate --android --iconBackgroundColor '#04060e' --iconBackgroundColorDark '#04060e' || echo "icon step skipped"
           cd android
           chmod +x gradlew
